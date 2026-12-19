@@ -1,14 +1,12 @@
-package rest
+package product
 
 import (
-	"ecommerce/rest/handlers"
 	"ecommerce/rest/middlewares"
 	"fmt"
 	"net/http"
 )
 
-func initRoutes(mux *http.ServeMux, loggerManager *middlewares.Manager) {
-
+func (h *Handler) RegisterRoutes(mux *http.ServeMux, loggerManager *middlewares.Manager) {
 	testHandler := func(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("I will Execute in the Last ")
 	}
@@ -22,35 +20,26 @@ func initRoutes(mux *http.ServeMux, loggerManager *middlewares.Manager) {
 	mux.Handle(
 		"GET /products",
 		loggerManager.AddMiddleware(
-			http.HandlerFunc(handlers.GetProducts),
+			http.HandlerFunc(h.GetProducts),
 			middlewares.Extra,
 		))
 	mux.Handle(
 		"POST /products",
 		loggerManager.AddMiddleware(
-			http.HandlerFunc(handlers.CreateProducts),
+			http.HandlerFunc(h.CreateProducts),
+			h.middleware.AuthenticationJwt,
 		))
 	mux.Handle(
 		"GET /products/{productId}",
 		loggerManager.AddMiddleware(
-			http.HandlerFunc(handlers.GetProductByID),
+			http.HandlerFunc(h.GetProductByID),
 		))
 	mux.Handle(
 		"PUT /products/{productId}", loggerManager.AddMiddleware(
-			http.HandlerFunc(handlers.Update),
+			http.HandlerFunc(h.Update),
 		))
-	mux.Handle("DELETE /products/{productId}", 
+	mux.Handle("DELETE /products/{productId}",
 		loggerManager.AddMiddleware(
-		http.HandlerFunc(handlers.Delete),
-	))
-
-	mux.Handle("POST /users",
-		loggerManager.AddMiddleware(
-			http.HandlerFunc(handlers.CreateUser),
-		))
-	
-	mux.Handle("POST /users/login",
-		loggerManager.AddMiddleware(
-			http.HandlerFunc(handlers.Login),
+			http.HandlerFunc(h.Delete),
 		))
 }

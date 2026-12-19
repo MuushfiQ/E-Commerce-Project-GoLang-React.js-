@@ -24,7 +24,7 @@ func main(){
 	// 	return 
 	// }
 	// fmt.Println(jwt)
-	cmd.Start()
+	cmd.Serve()
 }
 
 // func main() {

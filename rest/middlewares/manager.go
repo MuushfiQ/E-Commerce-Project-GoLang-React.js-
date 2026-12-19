@@ -39,10 +39,11 @@ func (m *Manager) AddMiddleware(next http.Handler, middlewares ...middleware) ht
 }
 func (m *Manager) WrapMux(handler http.Handler) http.Handler {
 	h := handler
+	
 
 	for _, middleware := range m.globalMiddleware {
 		h = middleware(h)
-		log.Println("WrapperMUXX ----- OUTPUT :", len(m.globalMiddleware))
+		log.Println("WrapperMUXX ----- OUTPUT :", len(m.globalMiddleware),h)
 	}
 	// h = loggers(cors(preflight(mux)))
 	return h

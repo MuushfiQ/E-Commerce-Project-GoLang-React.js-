@@ -4,16 +4,32 @@ import (
 	//"ecommerce/global_router"
 	//"ecommerce/handlers"
 	"ecommerce/config"
+	"ecommerce/rest/handlers/product"
+	"ecommerce/rest/handlers/reviews"
+	"ecommerce/rest/handlers/user"
 	"ecommerce/rest/middlewares"
 	"fmt"
 	"net/http"
 	"strconv"
 )
 
-func Server(cnf config.Config) {
-	
-	loggerManager := middlewares.NewManager()
+type Server struct {
+	cnf            config.Config
+	productHandler *product.Handler
+	userHandler    *user.Handler
+	getReviews     *reviews.Handler
+}
 
+func NewServer(cnf config.Config, productHandler *product.Handler, userHandler *user.Handler, getReviews *reviews.Handler) *Server {
+	return &Server{
+		cnf:            cnf,
+		productHandler: productHandler,
+		userHandler:    userHandler,
+		getReviews:     getReviews,
+	}
+}
+func (s *Server) Start() {
+	loggerManager := middlewares.NewManager()
 	loggerManager.Use(
 		middlewares.Preflight,
 		middlewares.Cors,
@@ -23,10 +39,13 @@ func Server(cnf config.Config) {
 	mux := http.NewServeMux() // router
 	wrappedMux := loggerManager.WrapMux(mux)
 
-	initRoutes(mux , loggerManager)
-	address :=": " + strconv.Itoa(cnf.HttpPort)
-	fmt.Println("Server running on Port ",address)
-	
+	s.productHandler.RegisterRoutes(mux, loggerManager)
+	s.userHandler.RegisterRoutes(mux, loggerManager)
+	s.getReviews.RegisterRoutes(mux, loggerManager)
+
+	address := ": " + strconv.Itoa(s.cnf.HttpPort)
+	fmt.Println("Server running on Port ", address)
+
 	err := http.ListenAndServe(address, wrappedMux) //failed to start the server
 	if err != nil {
 		fmt.Println("Error Starting the server ", err)

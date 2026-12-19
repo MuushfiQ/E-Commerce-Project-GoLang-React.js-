@@ -1,4 +1,4 @@
-package handlers
+package product
 
 import (
 	"ecommerce/database"
@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strconv"
 )
-func Delete(w http.ResponseWriter, r *http.Request){
+func (h *Handler) Delete(w http.ResponseWriter, r *http.Request){
 	id := r.PathValue("productId")
 	newId, err := strconv.Atoi(id)
 	
